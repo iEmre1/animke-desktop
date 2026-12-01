@@ -541,7 +541,7 @@ ipcMain.on("animke:party", (event, party) => {
 });
 
 // --- animke:// bağlantıları ve oda davetleri ---------------------------------------
-// Tarayıcıdaki davet sayfası "Uygulamada aç" deyince animke://oda/<kimlik> açılır;
+// Tarayıcıdaki davet sayfası "Uygulamada aç" deyince animke://room/<kimlik> açılır;
 // Windows bu adresi uygulamaya verir (yeni örnek açılırsa ilk örneğe iletilir).
 const PROTOCOL = "animke";
 
@@ -554,7 +554,7 @@ function registerProtocol() {
 const deepLinkFromArgv = (argv) =>
   (argv || []).find((arg) => typeof arg === "string" && arg.toLowerCase().startsWith(`${PROTOCOL}://`)) || null;
 
-/** animke://oda/abc → https://animke.com/oda/abc (yalnızca Animke'nin kendi sayfaları). */
+/** animke://room/abc → https://animke.com/room/abc (yalnızca Animke'nin kendi sayfaları). */
 function siteUrlFromDeepLink(raw) {
   try {
     const link = new URL(raw);
@@ -586,7 +586,8 @@ function inviteUrlFrom(text) {
   try {
     const url = new URL(text);
     if (!isSiteUrl(url.toString())) return null;
-    const match = url.pathname.match(/^\/oda\/([a-z0-9]{15})\/?$/);
+    // /room/ (yeni) ve /oda/ (eski davet bağlantıları)
+    const match = url.pathname.match(/^\/(?:room|oda)\/([a-z0-9]{15})\/?$/);
     return match ? { url: url.toString(), roomId: match[1] } : null;
   } catch {
     return null;
